@@ -661,10 +661,10 @@ window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</
   /* nombre de usuario largo: una sola línea con «…», sin ensanchar la página; el valor de la colección se adapta al ancho */
   .hgreet{gap:10px}
   .hgreet > div{min-width:0;flex:1 1 auto}
-  .hgreet h2{display:flex;align-items:center;gap:.25em;min-width:0;white-space:nowrap;font-size:clamp(24px,7.5vw,44px)!important}
+  body .hgreet > div > h2{display:flex;align-items:center;gap:.2em;min-width:0;white-space:nowrap;font-size:clamp(26px,8.5vw,44px)!important}
   .hgreet .hname{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .hgreet > :not(div){flex:none}
-  .hval > b{white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(28px,9vw,50px)!important}
+  body #gx .hval > b,body .hval > b{white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(30px,9vw,50px)!important}
   html,body{overflow-x:hidden}
 </style>
 <!-- Diseño nuevo (noviembre 2026). En Perfil → Apariencia se puede volver al diseño clásico. -->
@@ -2915,7 +2915,7 @@ function homeHTML(){
   const mv = movers().sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
   const goals = S.goals.filter(g => !g.done).slice(0, 2);
   return `
-  <div class="hgreet"><div><small>${hi}${nm ? ',' : ''}</small><h2><span class="hname">${nm ? esc(nm) : T('coleccionista')}</span> 👋</h2></div>
+  <div class="hgreet"><div><small>${hi}${nm ? ',' : ''}</small><h2><span class="hname">${nm ? esc(nm) : T('coleccionista')}</span><span>👋</span></h2></div>
     ${S.on ? `<span class="hlv">${T('Nv.')} ${levelOf(S.xp)}</span>` : ''}</div>
   <button class="hsearch" data-go="search">🔎 <span>${T('Busca una carta de {0}…', GAMES[game].label)}</span><b>📷</b></button>
 
