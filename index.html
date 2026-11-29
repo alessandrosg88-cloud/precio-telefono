@@ -555,6 +555,108 @@ window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</
   .ptr.show{opacity:1} .ptr.ready{background:var(--accent);color:#fff}
   .ptr.spin span{animation:spin .7s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){ .sk,.top5 img,.mvr img,.list .item img,.tile img,.mrow img{animation:none} #gx.intro *{animation:none!important} }
+  /* ================= Funciones de la web (filtros, historial, moneda, enlaces) ================= */
+  .langbar{flex-wrap:wrap}
+  .curbar{position:relative}
+  /* ---- Ayuda plegable ---- */
+  .help .hfold{display:none;border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;cursor:pointer;padding:0}
+  .help.folded{padding:8px 14px;margin:10px 0 14px}
+  .help.folded .hfold{display:block}
+  .help.folded .hbody{display:none}
+  /* ---- Autocompletar ---- */
+  .sbox{position:relative}
+  .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:8;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:4px;max-height:min(420px,60vh);overflow:auto}
+  .sug[hidden]{display:none}
+  .sg{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--text);padding:6px 8px;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:15px}
+  .sg img{width:32px;aspect-ratio:63/88;object-fit:cover;border-radius:3px;background:var(--line);flex:none}
+  .sg .si{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sg small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  .sg .sp{font-weight:700;color:var(--good);font-variant-numeric:tabular-nums;flex:none}
+  .sg.on,.sg:hover{background:var(--accent-soft)}
+  .sg mark{background:none;color:var(--accent);font-weight:700}
+  /* ---- Selector de versiones: orden y filtros ---- */
+  .vtools{display:flex;gap:8px;margin:0 0 8px}
+  .vtools select{width:auto;flex:none}
+  .vfind{font-size:14px;padding:8px 10px;border-radius:10px;border-width:1px}
+  .vquick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .vclear{font-size:12px;text-transform:none;letter-spacing:0;margin-left:6px}
+  /* ---- Tendencia y gráfico ---- */
+  .trend{margin-top:6px;font-size:14px}
+  .trend small{color:var(--muted)}
+  .chg{font-weight:800;font-variant-numeric:tabular-nums}
+  .chg.up,.p .up{color:var(--good)} .chg.down,.p .down{color:var(--bad)}
+  .chart{margin-top:6px}
+  .chart svg{width:100%;height:74px;display:block;overflow:visible}
+  .chart .ln{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  .chart .area{fill:var(--accent);opacity:.12}
+  .chart.down .ln{stroke:var(--bad)} .chart.down .area{fill:var(--bad)}
+  .chart.up .ln{stroke:var(--good)} .chart.up .area{fill:var(--good)}
+  .chart circle{fill:var(--card);stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+  .chart.down circle{stroke:var(--bad)} .chart.up circle{stroke:var(--good)}
+  .chart .axis{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);margin-top:2px}
+  .hrange{display:flex;gap:6px;margin:8px 0 0}
+  .hrange .chip{padding:3px 9px;font-size:12px}
+  .share{margin-left:6px;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px;font-weight:600}
+  .legend{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+  .legend span{display:inline-block;margin-right:12px}
+  .legend[hidden],.legend span[hidden]{display:none}
+  .conv{text-decoration:underline dotted;text-underline-offset:3px}
+  .rng{font-size:12px;color:var(--muted);margin-top:2px}
+  /* ---- Portada: tendencias y novedades ---- */
+  .home h2{font-size:19px;margin:22px 0 8px}
+  .home h2 small{font-size:13px;color:var(--muted);font-weight:500}
+  .home .rail .tile{width:112px}
+  .home .tile .tn{font-size:12px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .home .tile .tp small{font-weight:700}
+  .home .sets{display:flex;flex-wrap:wrap;gap:6px}
+  .home .note{margin:4px 0 0}
+  /* ---- Colección: cambio de precio y alertas ---- */
+  .alert{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+  .alert input{flex:none;width:96px;font-size:15px;padding:6px 8px;border-radius:8px;border-width:1px}
+  .alert .hit{color:var(--good);font-weight:700}
+  .mrow .bell{color:var(--good);font-weight:700}
+
+  /* ---- Barra de navegación: en el móvil, abajo (igual que la app); las secciones "xtra" solo en el PC ---- */
+  .tabbar .xtra{display:none}
+  .tabbar button.scan .tl{display:none}
+  .appbar .cur{position:relative}
+  .appbar .cur .lmenu{min-width:200px}
+
+  /* ================= PANTALLAS ANCHAS (1000 px o más) =================
+     Igual que la web de Precio Cartas (contenido en columnas), pero manteniendo
+     la barra de navegación de abajo de la app del teléfono. */
+  @media (min-width:1000px){
+    .wrap{max-width:1360px;padding-left:36px;padding-right:36px}
+    /* inicio: panel en columnas */
+    body.v-home #gx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start;grid-auto-flow:row dense}
+    #gx > *{grid-column:span 12;margin:0!important}
+    #gx > .hval{grid-column:span 8;min-height:100%}
+    #gx:not(:has(> .gxh)) > .hval{grid-column:span 12}
+    #gx > .gxh{grid-column:span 4;flex-direction:column;align-items:flex-start;padding:22px;min-height:100%}
+    #gx > .gxh .t{width:100%}
+    #gx > .gxsec{grid-column:span 6;padding:18px 20px}
+    #gx > .gxsec.trends{grid-column:span 12}
+    .hval .pchart svg{height:150px}
+    .top5 button{width:118px}
+    /* resultados y fichas */
+    .list{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
+    .result{grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:36px;padding:28px}
+    .result > div:first-child{position:sticky;top:96px;align-self:start}
+    .pchart svg{height:160px}
+    .rail .tile{width:96px}
+    .vtools{flex-direction:row}
+    /* colección, perfil, estadísticas y páginas */
+    .kpis{grid-template-columns:repeat(4,1fr);gap:16px}
+    .kpi b{font-size:24px}
+    .prof,.menu-list,.ptitle,#out > .gxsec,.gpage{max-width:900px}
+    #out > .gxsec{display:block}
+    .sheet .sb{width:min(620px,100%)}
+    .help{margin:0 0 18px}
+    .rail::-webkit-scrollbar,.top5::-webkit-scrollbar{height:8px}
+    .rail::-webkit-scrollbar-thumb,.top5::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  }
+  @media (min-width:1500px){ .list{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))} }
+  @media (max-width:640px){ .vtools{flex-direction:column} .vtools select{width:100%} }
 </style>
 <!-- Diseño nuevo (noviembre 2026). En Perfil → Apariencia se puede volver al diseño clásico. -->
 <link rel="stylesheet" href="diseno.css?v=2" id="pcdiseno">
