@@ -514,7 +514,7 @@ window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</
   @media (min-width:900px){ .wrap{max-width:980px} .quick{grid-template-columns:repeat(9,1fr)} }
   @media (min-width:760px){ .tabbar{left:50%;right:auto;width:600px;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)} body{padding-bottom:110px} }
   /* ---- App más dinámica (nov. 2026) ---- */
-  body{overscroll-behavior-y:contain}
+  html{overscroll-behavior-y:contain}
   @keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
   .sk,.top5 img,.mvr img,.list .item img,.tile img,.mrow img{background:linear-gradient(90deg,var(--line) 25%,var(--accent-soft) 50%,var(--line) 75%) 0 0/200% 100%;animation:shimmer 1.3s linear infinite}
   .skel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:260px 1fr;gap:22px}
@@ -665,7 +665,7 @@ window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</
   .hgreet .hname{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .hgreet > :not(div){flex:none}
   body #gx .hval > b,body .hval > b{white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(30px,9vw,50px)!important}
-  html,body{overflow-x:hidden}
+  html,body{overflow-x:clip}
 </style>
 <!-- Diseño nuevo (noviembre 2026). En Perfil → Apariencia se puede volver al diseño clásico. -->
 <link rel="stylesheet" href="diseno.css?v=2" id="pcdiseno">
