@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#6a44f2">
 <script>try{var t=localStorage.getItem('pc_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}
 // ?bg=1: copia invisible de la app que actualiza los precios de tus cartas en segundo plano
-window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</script>
+window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;
+if (window.PC_BG) document.write('<style>*,*::before,*::after{animation:none!important;transition:none!important}</style>');</script>
 <link rel="manifest" href="/precio-telefono/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -517,6 +518,8 @@ window.PC_BG = /[?&]bg=1\b/.test(location.search) && window.parent !== window;</
   html{overscroll-behavior-y:contain}
   @keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
   .sk,.top5 img,.mvr img,.list .item img,.tile img,.mrow img{background:linear-gradient(90deg,var(--line) 25%,var(--accent-soft) 50%,var(--line) 75%) 0 0/200% 100%;animation:shimmer 1.3s linear infinite}
+  /* la animación de carga se quita en cuanto la imagen ha cargado (si no, se repinta sin parar) */
+  .top5 img.ok,.mvr img.ok,.list .item img.ok,.tile img.ok,.mrow img.ok{animation:none;background:none}
   .skel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:260px 1fr;gap:22px}
   .sk{border-radius:10px} .sk-img{aspect-ratio:63/88;border-radius:12px} .sk-col{display:flex;flex-direction:column;gap:12px}
   img.ld.ld.ld{animation:none;background:var(--line)}
@@ -3323,7 +3326,7 @@ document.body.appendChild(pill);
 let fr = null, st = '', killT = 0;
 const today = () => { try { return localStorage.getItem(KEY) === dayKey(); } catch (e) { return false; } };
 function show(txt, p){ pill.hidden = false; pill.innerHTML = `<span>${esc(txt)}</span><i style="width:${Math.round((p || 0) * 100)}%"></i>`; }
-function stop(){ if (fr) { fr.remove(); fr = null; } clearTimeout(killT); pill.classList.add('out'); setTimeout(() => { pill.hidden = true; pill.classList.remove('out'); }, 300); }
+function stop(){ if (fr) { fr.remove(); fr = null; } clearTimeout(killT); window.dispatchEvent(new Event('pc:bgdone')); pill.classList.add('out'); setTimeout(() => { pill.hidden = true; pill.classList.remove('out'); }, 300); }
 function start(force){
   if (fr) return window.pcToast?.('🔄', T('Ya se están actualizando los precios'));
   const api = window.cuentaAPI;
@@ -3348,7 +3351,7 @@ addEventListener('message', e => {
     if (view === 'home') window.GX?.drawHome(); else if (view === 'me' && !current) showProfile();
   }
 });
-window.pcBg = { start, status: () => fr ? st : today() ? T('Hoy') + ' ✓' : '' };
+window.pcBg = { start, busy: () => !!fr, status: () => fr ? st : today() ? T('Hoy') + ' ✓' : '' };
 // arranca sola una vez al día, unos segundos después de abrir la app con la sesión iniciada
 addEventListener('pc:col', function once(){ removeEventListener('pc:col', once); setTimeout(() => { if (document.visibilityState === 'visible') start(false); }, 5000); });
 
@@ -3515,6 +3518,20 @@ $('lforgot').onclick = () => {
 };
 
 // ---------- Sesión y datos ----------
+let uiDirty = false;
+function snapUI(){
+  uiDirty = false;
+  drawAcct(); drawMine();
+  keepPlace(() => { colEvent(); if (mineView) showMine(mineView, true); });
+}
+// al redibujar, conserva dónde estabas (scroll) y el campo en el que escribías
+function keepPlace(fn){
+  const y = window.scrollY, a = document.activeElement, id = a && a.id, s = a && a.selectionStart, e = a && a.selectionEnd;
+  fn();
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  if (id && document.activeElement?.id !== id) { const n = document.getElementById(id); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(s, e); } catch (_) {} } }
+}
+window.addEventListener('pc:bgdone', () => { if (uiDirty) snapUI(); });
 onAuthStateChanged(auth, u => {
   if (u && !u.displayName) setTimeout(askName, 1500);
   setTimeout(() => window.dispatchEvent(new Event('cuenta')));
@@ -3523,9 +3540,12 @@ onAuthStateChanged(auth, u => {
   itemsReady = false;
   if (u) unsub = onSnapshot(collection(db, 'users', u.uid, 'items'), snap => {
     items = new Map(snap.docs.map(d => [d.id, d.data()])); itemsReady = true;
-    drawAcct(); drawMine(); colEvent();
     if (!window.PC_BG && !fixOFImgs.done) { fixOFImgs.done = 1; setTimeout(fixOFImgs, 3000); }
-    if (mineView) showMine(mineView, true);
+    // Mientras se actualizan los precios en segundo plano llega un cambio por cada carta:
+    // en vez de redibujar la pantalla decenas de veces (los «saltitos»), se redibuja una sola vez al terminar.
+    // Los cambios que haces tú (hasPendingWrites) se muestran al momento.
+    if (!snap.metadata.hasPendingWrites && window.pcBg?.busy?.()) { uiDirty = true; return; }
+    snapUI();
   });
   drawAcct(); drawMine();
   if (!u && mineView) { mineView = null; out.innerHTML = ''; }
@@ -3910,6 +3930,16 @@ window.cuentaAPI = {
 <!-- Mazos de Yu-Gi-Oh!: qué mazo puedo hacer, crear con tu colección y buscar mazos (en «Reglas») -->
 <script src="mazos.js?v=8"></script>
 <script src="https://alessandrosg88-cloud.github.io/precio-telefono/tendencias.js?v=1"></script>
-<script src="https://alessandrosg88-cloud.github.io/precio-telefono/fondo.js?v=2"></script>
+<script src="https://alessandrosg88-cloud.github.io/precio-telefono/fondo.js?v=5"></script>
+<script>
+/* Marca las imágenes ya cargadas para detener su animación «shimmer» */
+(function(){
+  var mark=function(im){ if(im.complete&&im.naturalWidth) im.classList.add('ok'); };
+  document.addEventListener('load',function(e){ if(e.target&&e.target.tagName==='IMG') e.target.classList.add('ok'); },true);
+  document.addEventListener('error',function(e){ if(e.target&&e.target.tagName==='IMG') e.target.classList.add('ok'); },true);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return; if(n.tagName==='IMG') mark(n); else if(n.querySelectorAll) n.querySelectorAll('img').forEach(mark); }); }); }).observe(document.body,{childList:true,subtree:true});
+  document.querySelectorAll('img').forEach(mark);
+})();
+</script>
 </body>
 </html>
